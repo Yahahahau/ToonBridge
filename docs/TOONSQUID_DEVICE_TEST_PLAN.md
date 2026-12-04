@@ -37,8 +37,8 @@ Record playback with the iPad screen recorder at the project frame rate (24 fps)
 | 4 | Library | Clips have the symbol names (no `@frame` tags); count ≈ 109 / 31 | | | |
 | 5 | Positions | Frame 1 vs the reference image: same place, size, rotation | | | Reference PNGs available on request |
 | 6 | Symbols animate | Play the scene; animated symbols move, not stills | | | |
-| 7 | **Time track** | Select a symbol layer drawing; read *Time*. Step frame by frame: does the clip show frame *Time* at the drawing's first frame, then +1 each frame? | | | Decides whether Time is 1-based and counts from the drawing start |
-| 8 | **Looping** | A symbol drawing longer than its clip: does it loop (Normal)? | | | We do not write `lo`; record the mode shown in the UI |
+| 7 | **Time track** | Select a symbol layer drawing; read *Time*. Step frame by frame: does the clip show frame *Time* at the drawing's first frame, then +1 each frame? | | | Decides whether Time is 1-based and counts from the drawing start. B3 sample (2026-12-04): yes, 1-based from the drawing start; still to confirm on BF/GF |
+| 8 | **Looping** | A symbol drawing longer than its clip: does it loop (Normal)? | | | We do not write `lo`; record the mode shown in the UI. B3 sample (2026-12-04): default shown as Normal (Loop) and loops |
 | 9 | Held poses | A held keyframe shows a still pose for its whole length | | | |
 | 10 | Colours | No missing fills, no black or white blocks, no wrong colours | | | |
 | 11 | Blend modes | BF miss poses (Hard Light) look like the source, not washed out | | | |
@@ -63,13 +63,15 @@ These unblock items in the audit. Each needs a small file made **in ToonSquid** 
 | Q5 | An imported PNG (small, known colours) | `DVTX` texture container layout |
 | Q6 | A symbol layer with loop mode *Don't Loop*, one with *Boomerang*, one with Start/End set | `lo.md`, `lo.en`, `lo.s`, `lo.e` meanings |
 | Q7 | A frame marker with a comment and colour | Marker (`ma`) structure |
-| Q8 | A locked layer and a hidden layer | Lock key; confirm `Vi:false` |
+| Q8 | A locked layer and a hidden layer | Lock key; confirm `Vi:false`. **`Vi:false` confirmed on device 2026-12-04 (B3-02, B3-11); lock key still open** |
 | Q9 | An audio clip trimmed at the start and shifted | Audio trim/offset fields |
 | Q10 | A position keyframe pair with Ease In Out (cubic) and one custom curve | Easing record `tp` / `iC` / `oC` / `md` values |
 
 ## Phase B3 device check (B3.5, 2026-11-27)
 
-**Status: Not tested on a device.** Everything below the line "Automated" was checked by the converter, the validator, a structure test and our own preview renderer. None of it shows what ToonSquid does.
+**Status: tested on a real iPad in ToonSquid — all 11 checks PASS (reported by the tester, 2026-12-04).** The results below are manual observations by the tester. No screenshots or recordings were collected or added to the repository, so the Evidence column names what the plan asked for, not files that exist.
+
+Automated verification (converter, validator, structure test, our preview renderer) and real-device validation are kept separate: see "Automated" below.
 
 ### Sample
 
@@ -107,23 +109,36 @@ Layers, top to bottom as ToonSquid should list them:
 
 ### Results
 
-Use **Pass / Fail / Partial / Not tested**. Evidence = file name of your screenshot or recording.
+Real-device run: **2026-12-04**, iPad, ToonSquid (app and iPadOS versions not recorded), sample sha1 `b7331cd01a2afe90bbdbfb2e9d6dde4ce8f7eb24`. Results and observations are the tester's report, recorded as given.
 
-| # | Check | Pass when | Result | Evidence | Note |
+| # | Check | Pass when | Result | Tester's observation | Evidence collected |
 |---|---|---|---|---|---|
-| B3-01 | Opens | Project opens without an alert; 1920×1080, 12 fps, 24 frames | Not tested | `B3-01_open.png` | |
-| B3-02 | Layer list and canvas | 6 layers in the order above; hidden and guide layers listed but off; canvas white with two counters and the ball; no magenta, no cyan | Not tested | `B3-02_layers.png` | Answers Q8 (`Vi:false`) |
-| B3-03 | Hidden layer art kept | Switching it on shows full magenta | Not tested | `B3-03_hidden_on.png` | |
-| B3-04 | Guide layer art kept | Switching it on shows the cyan square, layer named `[Guide] guide path` | Not tested | `B3-04_guide_on.png` | |
-| B3-05 | Forward counter frames 1–6 | Top row shows 1 → 6 squares | Not tested | `B3-05_forward.txt` | Answers check 7 (Time 1 = clip frame 1) |
-| B3-06 | Forward counter loops | Frames 7–13 show 1 → 6 → 1 again | Not tested | `B3-05_forward.txt` | Depends on ToonSquid's default loop (check 8 / Q6); nothing written for it |
-| B3-07 | Reverse counter | Second row shows 6 → 1, repeated 4 times | Not tested | `B3-06_reverse.txt` | Tests that Time picks the clip frame (check 7) |
-| B3-08 | Symbol properties | Forward drawing: clip `Counter 1-6`, Time 1, record the Loop Mode shown. Reverse frame 2: Time 5 | Not tested | `B3-07_forward_props.png`, `B3-08_reverse_props.png` | Record the Loop Mode label exactly |
-| B3-09 | Blur values | Effect `Gaussian Blur` listed; radius rises (0 → ~28.7 → ~60) | Not tested | `B3-09_blur_f1.png`, `_f12.png`, `_f24.png` | Radius scale vs Animate is not calibrated |
-| B3-10 | Blur playback | Blur grows smoothly over the 24 frames | Not tested | `B3-10_playback.mov` | |
-| B3-11 | Save and reopen | Same layers, visibility and playback after reopening | Not tested | `B3-11_reopen.png` | Shows whether ToonSquid keeps `Vi:false` |
+| B3-01 | Opens | Project opens without an alert; 1920×1080, 12 fps, 24 frames | **PASS** | Project opened successfully without errors or warnings | None (manual report) |
+| B3-02 | Layer list and canvas | 6 layers in the order above; hidden and guide layers listed but off; canvas white | **PASS** | All 6 layers and initial visibility states were correct | None |
+| B3-03 | Hidden layer art kept | Switching it on shows full magenta | **PASS** | Hidden layer displayed the expected full magenta canvas | None |
+| B3-04 | Guide layer art kept | Switching it on shows the cyan square, layer named `[Guide] guide path` | **PASS** | Guide layer displayed the expected cyan square | None |
+| B3-05 | Forward counter frames 1–6 | Top row shows 1 → 6 squares | **PASS** | Forward counter changed through the expected sequence | None |
+| B3-06 | Forward counter loops | Frames 7–13 show 1 → 6 → 1 again | **PASS** | Forward counter looped correctly | None |
+| B3-07 | Reverse counter | Second row shows 6 → 1, repeated | **PASS** | Reverse counter displayed the expected reverse sequence | None |
+| B3-08 | Symbol properties | Forward drawing: clip `Counter 1-6`, Time 1, Loop Mode recorded. Reverse frame 2: Time 5 | **PASS** | Forward Time = 1, reverse frame 2 Time = 5, Loop Mode = Normal (Loop) | None |
+| B3-09 | Blur values | `Gaussian Blur` listed; radius rises (0 → ~28.7 → ~60) | **PASS** | Gaussian Blur matched expected values; ToonSquid shows whole pixels, so frame 12 showed about 29 px | None |
+| B3-10 | Blur playback | Blur grows smoothly over the 24 frames | **PASS** | Animation played continuously; the square moved right while blur increased (reported as "the cyan square"; the moving square in the file is the blue `Ball`, the cyan square is the guide art) | None |
+| B3-11 | Save and reopen | Same layers, visibility and playback after reopening | **PASS** | Saved project reopened with the same layers, visibility and playback behaviour | None |
+
+**What this settles (device-verified for this sample only):**
+
+- `Vi:false` on a timeline layer is read by ToonSquid as "layer switched off", the art is kept, and it survives save/reopen. Answers the visibility half of **Q8** (the lock key is still open).
+- Symbol layer **Time** is 1-based and counts from the drawing's first frame (B3-05, B3-07, B3-08). Answers checklist item **7** for this case.
+- A symbol layer with **no loop setting written** shows *Normal (Loop)* and loops (B3-06, B3-08). Answers checklist item **8** (the default). It does **not** decode `lo.md`/`lo.en`/`lo.s`/`lo.e`: **Q6 stays open**.
+- Reverse playback baked as one-frame drawings with per-frame Time plays in the expected order.
+- Gaussian Blur effect rows (type 100) written per frame are shown with the expected radius (displayed rounded to whole pixels). The radius scale against **Animate's** blur is still not calibrated; this test compared with ToonBridge's own expected values.
+
+**Not covered by this run:** BF/GF real-file checklist (items 1–18), Q1–Q7, Q9, Q10, lock key, masks, text, audio, gradients, tint, native tweens.
 
 ### Automated (done, not device evidence)
+
+These ran before the device test and are not device evidence:
+
 
 - Validator: PASS (ZIP, structure, SQLite schemas, canvas/fps, layer, drawing, timeline and symbol references).
 - `tests/b3-device-check.test.ts` (8 tests) re-opens the written bytes and checks: layer order and `Vi`, hidden/guide art, the forward drawing (1–24, Time 1), reverse Time sequence 6…1 ×4 on one clip, one Gaussian Blur row per blur frame with rising radius, deterministic sha1, and the diagnostics (no loss).
@@ -139,4 +154,4 @@ Use **Pass / Fail / Partial / Not tested**. Evidence = file name of your screens
 
 | Date | File | Checks passed | Failed | Notes / links |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-04 | `B3_device_check.tsproj` (sha1 `b7331cd0…`) | 11 / 11 (B3-01 … B3-11) | 0 | Real iPad, ToonSquid; manual report by the tester, no screenshots or video collected |
