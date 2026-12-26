@@ -245,8 +245,19 @@ The Sample C report is locked at SHA-1 `973749db7b835016d5c067506a64f70279d66c54
 | Sample | Status |
 |---|---|
 | A | A00–A15 approved; A16 not accepted. The report is a reconstructed / recovered copy |
-| B | B00 accepted as baseline; B01 file comparison passed; **B02–B05 Pending confirmation**; B06 not available in the current interface |
+| B | B00 accepted as baseline; B01 file comparison passed; B06 not available in the current interface. B02–B05 were approved on 2026-12-26 (before that: Pending confirmation), as listed below |
 | C | C00–C11 approved, with the accepted files listed in the Sample C report |
+
+| Step | Experimental result | Reviewer |
+|---|---|---|
+| B02 | Verified with limitations | Approved |
+| B03 | Verified with limitations | Approved |
+| B04 | Verified (only Time = 3, under the tested conditions) | Approved |
+| B05 | Verified with limitations (only the switch and the files examined) | Approved |
+
+The approval of B02–B05 accepts the experimental results. It does not confirm the internal meaning of any field. The unknowns and limitations in the Sample B report stay in force.
+
+**Follow-up:** test the own frame rate switch with a clip whose frame rate differs from the scene's, before the converter uses `oFR`. Not done.
 
 ## 9. Backup of the evidence
 

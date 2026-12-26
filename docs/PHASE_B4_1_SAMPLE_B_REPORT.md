@@ -1,6 +1,6 @@
 # Phase B4.1 — Sample B final report (symbol loop mode, Time, own frame rate)
 
-Date: 2026-12-26 (tests made 2026-12-05) · Branch `phase-b3-core-timeline-fidelity` · **Final report; reviewer status of B02–B05: Pending confirmation. No converter or source change. B4.2 not started.**
+Date: 2026-12-26 (tests made 2026-12-05) · Branch `phase-b3-core-timeline-fidelity` · **Final report. B02–B05 approved on 2026-12-26 with the scope in section 7. No converter or source change. B4.2 not started.**
 
 ## 1. How this report was made
 
@@ -32,13 +32,13 @@ Date: 2026-12-26 (tests made 2026-12-05) · Branch `phase-b3-core-timeline-fidel
 |---|---|---|---|---|
 | B00 | Baseline | B00_base.tsproj | aee3cc4962e0195c465d73a942d7125f7e90dd17 | accepted as baseline [R] |
 | B01 | Loop Mode → Don't Loop | B01_dont_loop.tsproj | bbf89cbc543aaf7eacd5b5c72ba83ef8f375d57a | file comparison passed [R] |
-| B02 | Loop Mode → Boomerang | B02_boomerang.tsproj | d15796b5fbf1548ee9e8d6ab28f3c881840263c7 | **Pending confirmation** ¹ |
-| B03 | Loop Mode → Normal, chosen by hand | B03_normal.tsproj | 045d006d0504faa9dac9a364be7bdcc66dd4f8d1 | **Pending confirmation** ¹ |
-| B04 | Time → 3 | B04_time3.tsproj | d9236822c56a1148fa79b753058a85362e9face9 | **Pending confirmation** ¹ |
-| B05 | Use own Frame Rate → off | B05_own_fps_off.tsproj | 206441907838fb9c9201305342a7e66dd98c44d7 | **Pending confirmation** ¹ |
+| B02 | Loop Mode → Boomerang | B02_boomerang.tsproj | d15796b5fbf1548ee9e8d6ab28f3c881840263c7 | Verified with limitations — **Approved** [R] ¹ |
+| B03 | Loop Mode → Normal, chosen by hand | B03_normal.tsproj | 045d006d0504faa9dac9a364be7bdcc66dd4f8d1 | Verified with limitations — **Approved** [R] ¹ |
+| B04 | Time → 3 | B04_time3.tsproj | d9236822c56a1148fa79b753058a85362e9face9 | Verified (only Time = 3, under the tested conditions) — **Approved** [R] ¹ |
+| B05 | Use own Frame Rate → off | B05_own_fps_off.tsproj | 206441907838fb9c9201305342a7e66dd98c44d7 | Verified with limitations (only the switch and the files examined) — **Approved** [R] ¹ |
 | B06 | Start/End range | no file | — | recorded as "Not available in current UI" [R] |
 
-¹ No separate approval message for this step was found in the recovered chat. On 2026-12-26 the reviewer asked to keep this status; it must not be read as approved.
+¹ Approved by the reviewer on 2026-12-26, after the audit in section 7. Until then these four steps were "Pending confirmation", because no separate approval message from 2026-12-05 was found. The approval accepts the experimental results; **it does not confirm the internal meaning of any field.**
 
 The reviewer told us to close Sample B on 2026-12-05 08:18 [R].
 
@@ -151,8 +151,42 @@ Read as frames of the clip, by colour:
 12. **Plan differences:** B02 was received before B01 was fully closed. The square is about 530 px, not 200 px. B05's file is named `B05_own_fps_off`, not `B05_own_fps`.
 13. The ToonSquid and iPadOS versions were not recorded. Screenshots and recordings come from the open project, not from the exported files.
 
-## 7. Status
+## 7. Audit and approval of B02–B05 (2026-12-26)
+
+### What the audit added
+
+- The files were compared again with `tsproj-diff`, and a second time with a separate script that hides nothing. Both gave the changes listed in section 3. The second one also showed the save timestamps `LD` and `lMD`.
+- **Order in time.** The times below come from the layer's `LD` [F], the screenshot's own date [S], the ZIP entry dates [F] and the recording's creation date [S]. All are shown in Thai time (UTC+7).
+
+  | Step | Last edit (`LD`) | Screenshot | Export | Recording started |
+  |---|---|---|---|---|
+  | B02 | 07:38:09 | 07:38:16 | 07:38:20 | 07:40:28 |
+  | B03 | 08:02:30 | 08:02:32 | 08:02:42 | none |
+  | B04 | 08:05:28 | 08:05:33 | 08:05:44 | 08:08:41 |
+  | B05 | 08:10:59 | no date in the file | 08:11:28 | 08:16:27 (second recording) |
+
+  For B02, B03 and B04 the screenshot lies between the last edit and the export. It therefore very likely shows the exported state. This is an inference, not a direct proof.
+- **B05, evidence-only pair:** the first recording (08:13:54) lies between the last edit (08:13:49) and the export (08:14:42) of `B05_extra_upload_0814.tsproj`. Both show Scale Y −1, the switch off and Time 3, and the colours of frames 1–10 are the same as in the second recording. This supports the second recording; the pair stays evidence only.
+
+### Approved status
+
+| Step | Experimental result | What the approval covers | Reviewer |
+|---|---|---|---|
+| B02 | Verified with limitations | `lo.md` 0 → 1 and `lo.en` false → true together ↔ Boomerang; the colours of frames 1–10 | Approved |
+| B03 | Verified with limitations | in this project, `lo` is absent when Normal is chosen by hand | Approved |
+| B04 | Verified | only `t: 3` ↔ Time 3, with Normal, own frame rate on and a drawing that starts at frame 1; the colours of frames 1–10 | Approved |
+| B05 | Verified with limitations | only the pair `oFR: false` ↔ switch off, in the files examined | Approved |
+
+**Scope of the approval:** it accepts the experimental results above. It does not confirm what any field means inside ToonSquid, and it does not remove any point in section 6.
+
+### Follow-up before use in the converter
+
+- **Own frame rate with different rates — not done.** Use a clip whose frame rate differs from the scene's (for example 12 and 24 fps) and compare the switch on and off. This must be done **before the converter uses `oFR`**.
+- **Optional:** record frames 1–10 after choosing Normal by hand (B03).
+
+## 8. Status
 
 - B00–B05 have a file, and B06 is recorded as not available in the current interface.
-- Section 2 shows which steps have an explicit reviewer decision. **B02–B05 are Pending confirmation**, because no separate approval message for them was found in the recovered chat.
+- B00 is accepted as the baseline, the B01 file comparison passed, and B02–B05 are approved with the scope in section 7.
+- No retest is needed for the approved results.
 - No converter or source change. B4.2 not started.
